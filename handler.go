@@ -37,8 +37,16 @@ func (m *HTTPMetric) Collect(ch chan<- prometheus.Metric) {
 }
 
 var (
-	defaultDurationBuckets     = []float64{.005, .01, .025, .05, .1, .25, .5, 1, 2.5, 5, 10, 25, 60}
-	defaultRequestSizeBuckets  = prometheus.ExponentialBuckets(1024, 2, 22) // 1K to 4G
+	// defaultDurationBuckets spreads 17 logarithmic buckets from 5ms to 30min.
+	// The previous default stopped at 60s; multi-GB layer pulls/pushes in
+	// production regularly take minutes, so without the extra upper buckets
+	// the slow tail all collapses into +Inf and histogram_quantile() cannot
+	// report a P99 above 60s.
+	defaultDurationBuckets = prometheus.ExponentialBucketsRange(0.005, 1800, 17)
+	// defaultRequestSizeBuckets extends the previous 1KB..2GB exponential
+	// buckets up to 16GB (25 buckets, factor 2) so multi-GB blob transfers
+	// are no longer capped at the 2GB bucket and fall into +Inf.
+	defaultRequestSizeBuckets  = prometheus.ExponentialBuckets(1024, 2, 25) // 1K to 16G
 	defaultResponseSizeBuckets = defaultRequestSizeBuckets
 )
 
