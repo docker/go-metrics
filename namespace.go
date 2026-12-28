@@ -189,13 +189,8 @@ func (n *Namespace) Add(collector prometheus.Collector) {
 // NewDesc returns a Prometheus metric descriptor using the namespace,
 // subsystem, constant labels, and given variable labels.
 func (n *Namespace) NewDesc(name, help string, unit Unit, labels ...string) *prometheus.Desc {
-	name = makeName(name, unit)
-	namespace := n.name
-	if n.subsystem != "" {
-		namespace += "_" + n.subsystem
-	}
-	name = namespace + "_" + name
-	return prometheus.NewDesc(name, help, labels, n.labels)
+	fqName := prometheus.BuildFQName(n.name, n.subsystem, makeName(name, unit))
+	return prometheus.NewDesc(fqName, help, labels, n.labels)
 }
 
 // withHandlerLabel returns a copy of labels with the "handler" label set
@@ -232,7 +227,7 @@ func makeName(name string, unit Unit) string {
 func (n *Namespace) NewDefaultHttpMetrics(handlerName string) []*HTTPMetric {
 	return n.NewHttpMetricsWithOpts(handlerName, HTTPHandlerOpts{
 		DurationBuckets:     defaultDurationBuckets,
-		RequestSizeBuckets:  defaultResponseSizeBuckets,
+		RequestSizeBuckets:  defaultRequestSizeBuckets,
 		ResponseSizeBuckets: defaultResponseSizeBuckets,
 	})
 }
