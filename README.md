@@ -83,12 +83,13 @@ your metric, i.e., seconds or nanoseconds vs adding milliseconds.
 To instrument a http handler, you can wrap the code like this:
 
 ```go
-namespace := metrics.NewNamespace("api_server", "http", metrics.Labels{"handler": "your_http_handler_name"})
-httpMetrics := namespace.NewDefaultHttpMetrics()
+namespace := metrics.NewNamespace("api_server", "http", metrics.Labels{})
+httpMetrics := namespace.NewDefaultHttpMetrics("your_http_handler_name")
 metrics.Register(namespace)
 instrumentedHandler = metrics.InstrumentHandler(httpMetrics, unInstrumentedHandler)
 ```
-Note: The `handler` label must be provided when a new namespace is created.
+The `handler` label is set automatically from the handler name passed to
+`NewDefaultHttpMetrics`.
 
 ## Additional Metrics
 
